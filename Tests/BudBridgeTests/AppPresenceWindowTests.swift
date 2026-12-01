@@ -155,6 +155,34 @@ struct AppPresenceWindowTests {
         #expect(host.isMainWindowOpen)
     }
 
+    @Test func reopeningWhileHiddenShowsTheDockIconBeforeOpening() {
+        let setup = makePresence()
+        let presence = setup.presence
+        let host = setup.host
+        var dockIconWhenOpening: Bool?
+        presence.windowOpener = { dockIconWhenOpening = host.dockIcon.last }
+        presence.didFinishLaunching(atLogin: true)
+        #expect(!presence.isVisible)
+
+        // The opener activates BudBridge, which must already be a regular app by then.
+        presence.reopenRequested()
+        #expect(dockIconWhenOpening == true)
+    }
+
+    @Test func openOnConnectShowsTheDockIconBeforeOpening() {
+        let setup = makePresence()
+        let presence = setup.presence
+        let host = setup.host
+        var dockIconWhenOpening: Bool?
+        presence.windowOpener = { dockIconWhenOpening = host.dockIcon.last }
+        presence.opensWindowOnConnect = true
+        presence.didFinishLaunching(atLogin: true)
+        #expect(!presence.isVisible)
+
+        presence.earbudsConnectionChanged(true)
+        #expect(dockIconWhenOpening == true)
+    }
+
     @Test func openerThatShowsNothingDoesNotKeepBudBridgeVisible() async throws {
         let setup = makePresence()
         let presence = setup.presence

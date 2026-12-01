@@ -180,13 +180,15 @@ final class AppPresence {
     private func openMainWindow() {
         windowRequested()
         isWindowRequestPending = true
+        // Become a regular app before the opener activates BudBridge. Switching from accessory to
+        // regular after activating can leave the previous app's menus in the menu bar.
+        applyVisibility()
         // Without an opener yet, the menu-bar label opens the window (see `wantsWindow`).
         if let windowOpener {
             windowOpener()
         } else {
             wantsWindow = true
         }
-        applyVisibility()
         // The window counts as open only once the host reports it, so a request SwiftUI ignores
         // can't keep BudBridge visible.
         guard isWindowRequestPending else { return }
